@@ -349,7 +349,7 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
       <div class="field" id="f-apor" hidden><label for="i-apor"><span class="step-n">1</span>Lo que puedes apartar al mes</label><div class="money"><input id="i-apor" inputmode="numeric" autocomplete="off" value="200"><span class="u">€</span></div></div>
       <div class="field"><div class="rangehead"><label for="i-anos" style="margin:0"><span class="step-n">2</span>En cuántos años</label><span class="val" id="o-anos">—</span></div><input type="range" id="i-anos" min="3" max="40" step="1" value="20"></div>
       <div class="field"><label for="i-ini"><span class="step-n">3</span>Lo que ya tienes ahorrado para esto <span>(si no tienes nada, déjalo en 0)</span></label><div class="money"><input id="i-ini" inputmode="numeric" autocomplete="off" value="0"><span class="u">€</span></div></div>
-      <div class="field"><label><span class="step-n">4</span>Rentabilidad que supones al año</label><div class="opts" id="o-rent"></div><p class="hint" id="o-renth">—</p></div>
+      <div class="field"><label><span class="step-n">4</span>Rentabilidad que supones al año</label><div class="opts" id="o-rent"></div><div class="money" id="f-otro" hidden style="margin-top:10px;max-width:200px"><input id="i-otro" inputmode="decimal" autocomplete="off" value="4"><span class="u">%</span></div><p class="hint" id="o-renth">—</p></div>
     </div>
     <div class="result">
       <div class="l" id="l-big">Lo que tienes que apartar al mes</div>
@@ -447,13 +447,16 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
   function grp(n,d){var neg=n<0;n=Math.abs(n);var s=n.toFixed(d||0),p=s.split("."),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,".");return (neg?"−":"")+i+(d?","+p[1]:"")}
   function eur(n,d){return grp(n,d)+" €"}
   function parse(v){v=String(v).replace(/\./g,"").replace(",",".").replace(/[^\d.]/g,"");var n=parseFloat(v);return isNaN(n)?0:n}
-  var S={rent:0.05,touched:false,modo:"meta"};
+  var S={rent:0.05,touched:false,modo:"meta",otro:false};
   var MD=[["meta","Quiero llegar a una cifra","Me dices cuánto quieres tener y en cuántos años, y te digo cuánto apartar al mes.","100.000 € en 20 años → ? €/mes","🎯"],["mes","Quiero ver cuánto tendré","Me dices cuánto puedes apartar al mes, y te digo cuánto tendrás al final.","200 €/mes en 20 años → ? €","📈"]];
   MD.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="modo";b.innerHTML="<span class=ic>"+o[4]+"</span><span class=t>"+o[1]+"</span><span class=d>"+o[2]+"</span><span class=ex>"+o[3]+"</span>";b.dataset.v=o[0];b.onclick=function(){S.modo=o[0];S.touched=true;paintM();calc();fab()};$("o-modo").appendChild(b)});
   function paintM(){[].forEach.call($("o-modo").children,function(c){c.setAttribute("aria-pressed",c.dataset.v===S.modo?"true":"false")});var m=S.modo==="meta";$("f-meta").hidden=!m;$("f-apor").hidden=m;$("c-ttl").textContent=m?"Calcula tu meta":"Calcula tu ahorro";$("l-big").textContent=m?"Lo que tienes que apartar al mes":"Lo que tendrías al final";$("l-meta").textContent=m?"Tu meta":"Tendrías";$("l-parado").textContent=m?"Si lo guardas sin invertir (dinero parado)":"Si lo guardas sin invertir, tendrías";$("dl-meta").textContent=m?"Tu meta":"Tendrías";$("dl-mes").textContent=m?"Al mes":"Apartas al mes"}
   var RT=[[0.02,"Prudente · 2 %","Supuesto conservador, propio de productos con mucha renta fija."],[0.05,"Moderado · 5 %","Supuesto intermedio para una cartera mixta a largo plazo."],[0.07,"Bolsa · 7 %","Supuesto para bolsa a muy largo plazo. Tiene años en negativo."]];
-  RT.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){S.rent=o[0];S.touched=true;paint();calc();fab()};$("o-rent").appendChild(b)});
-  function paint(){[].forEach.call($("o-rent").children,function(c){c.setAttribute("aria-pressed",+c.dataset.v===S.rent?"true":"false")});RT.forEach(function(o){if(o[0]===S.rent)$("o-renth").textContent=o[2]+" No es una promesa de rentabilidad."})}
+  RT.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){S.otro=false;S.rent=o[0];S.touched=true;paint();calc();fab()};$("o-rent").appendChild(b)});
+  (function(){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent="Otro · tú eliges";b.dataset.v="otro";b.onclick=function(){S.otro=true;S.touched=true;readOtro();paint();calc();fab();try{$("i-otro").focus();$("i-otro").select()}catch(e){}};$("o-rent").appendChild(b)})();
+  function readOtro(){var v=parseFloat(String($("i-otro").value).replace(",","."));if(isNaN(v))v=0;v=Math.max(0,Math.min(20,v));S.rent=v/100}
+  $("i-otro").addEventListener("input",function(){if(S.otro){readOtro();calc();paint()}});
+  function paint(){[].forEach.call($("o-rent").children,function(c){var on=c.dataset.v==="otro"?S.otro:(!S.otro&&+c.dataset.v===S.rent);c.setAttribute("aria-pressed",on?"true":"false")});$("f-otro").hidden=!S.otro;if(S.otro){$("o-renth").textContent="Escribe la rentabilidad anual que quieras suponer (de 0 a 20 %). No es una promesa de rentabilidad."}else{RT.forEach(function(o){if(o[0]===S.rent)$("o-renth").textContent=o[2]+" No es una promesa de rentabilidad."})}}
   $("i-anos").addEventListener("input",function(){S.touched=true;calc();fab()});
   ["i-meta","i-ini","i-apor"].forEach(function(id){var el=$(id);el.addEventListener("input",function(){S.touched=true;calc()});el.addEventListener("blur",function(){var n=parse(el.value);el.value=grp(n);calc()});el.addEventListener("focus",function(){try{el.select()}catch(e){}})});
   $("i-name").addEventListener("input",links);
@@ -461,13 +464,13 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
   function calc(){
     var y=+$("i-anos").value,ini=parse($("i-ini").value),a=S.rent;
     $("o-anos").textContent=y+(y===1?" año":" años");
-    var n=y*12,r=Math.pow(1+a,1/12)-1,g=Math.pow(1+r,n),meta,pmt,falta;
+    var n=y*12,r=Math.max(1e-9,Math.pow(1+a,1/12)-1),g=Math.pow(1+r,n),meta,pmt,falta;
     if(S.modo==="meta"){meta=parse($("i-meta").value);falta=meta-ini*g;pmt=falta>0?falta*r/(g-1):0;}
     else{pmt=parse($("i-apor").value);meta=ini*g+pmt*(g-1)/r;falta=1;}
     var tu=ini+pmt*n,intr=Math.max(0,meta-tu);
     var parado=S.modo==="meta"?Math.max(0,(meta-ini)/n):tu;
     R={meta:meta,y:y,ini:ini,a:a,pmt:pmt,tu:tu,intr:intr,parado:parado};
-    var pa="suponiendo un <b>"+grp(a*100)+" %</b> al año.";
+    var pa="suponiendo un <b>"+grp(a*100,(a*100)%1?1:0)+" %</b> al año.";
     if(S.modo==="meta"){
       if(meta<=0){$("r-mes").textContent="—";$("r-mesf").textContent="Pon la cifra que quieres tener.";}
       else if(falta<=0){$("r-mes").textContent="0 €";$("r-mesf").innerHTML="Con lo que ya tienes y un <b>"+grp(a*100)+" %</b> al año, llegarías a tu meta sin aportar más.";}
@@ -489,7 +492,7 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
   function links(){
     var nm=$("i-name").value.trim();
     var base="Hola Alexis"+(nm?", soy "+nm:"")+". He hecho el cálculo de mi "+(S.modo==="meta"?"meta":"ahorro");
-    var full=base+".\n\n"+(S.modo==="meta"?"· Quiero tener: "+eur(R.meta)+"\n· En: "+R.y+" años\n· Ya tengo: "+eur(R.ini)+"\n· Rentabilidad supuesta: "+grp(R.a*100)+" %\n· Me sale apartar: "+eur(R.pmt)+"/mes":"· Puedo apartar: "+eur(R.pmt)+"/mes\n· Durante: "+R.y+" años\n· Ya tengo: "+eur(R.ini)+"\n· Rentabilidad supuesta: "+grp(R.a*100)+" %\n· Me sale que tendría: "+eur(R.meta))+"\n\nMe ayudas a montar el plan?";
+    var full=base+".\n\n"+(S.modo==="meta"?"· Quiero tener: "+eur(R.meta)+"\n· En: "+R.y+" años\n· Ya tengo: "+eur(R.ini)+"\n· Rentabilidad supuesta: "+grp(R.a*100,(R.a*100)%1?1:0)+" %\n· Me sale apartar: "+eur(R.pmt)+"/mes":"· Puedo apartar: "+eur(R.pmt)+"/mes\n· Durante: "+R.y+" años\n· Ya tengo: "+eur(R.ini)+"\n· Rentabilidad supuesta: "+grp(R.a*100,(R.a*100)%1?1:0)+" %\n· Me sale que tendría: "+eur(R.meta))+"\n\nMe ayudas a montar el plan?";
     var mid=base+": "+eur(R.pmt)+" al mes durante "+R.y+" años para llegar a "+eur(R.meta)+". Me ayudas a montarlo?";
     var fabm=base+". Tengo una duda.";
     document.querySelectorAll(".wa-link").forEach(function(a){var m=a.dataset.src==="final"?full:a.dataset.src==="mid"?mid:fabm;a.href="https://wa.me/34678955649?text="+encodeURIComponent(m)});
