@@ -347,7 +347,7 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
       <div class="modos" id="o-modo"></div>
       <div class="field" id="f-meta"><label for="i-meta"><span class="step-n">1</span>Lo que quieres tener</label><div class="money"><input id="i-meta" inputmode="numeric" autocomplete="off" value="100.000"><span class="u">€</span></div></div>
       <div class="field" id="f-apor" hidden><label for="i-apor"><span class="step-n">1</span>Lo que puedes apartar al mes</label><div class="money"><input id="i-apor" inputmode="numeric" autocomplete="off" value="200"><span class="u">€</span></div></div>
-      <div class="field"><div class="rangehead"><label for="i-anos" style="margin:0"><span class="step-n">2</span>En cuántos años</label><span class="val" id="o-anos">—</span></div><input type="range" id="i-anos" min="3" max="40" step="1" value="20"></div>
+      <div class="field"><div class="rangehead"><label for="i-anos" style="margin:0"><span class="step-n">2</span>En cuántos años</label><span class="val" id="o-anos">—</span></div><input type="range" id="i-anos" min="1" max="40" step="1" value="20"></div>
       <div class="field"><label for="i-ini"><span class="step-n">3</span>Lo que ya tienes ahorrado para esto <span>(si no tienes nada, déjalo en 0)</span></label><div class="money"><input id="i-ini" inputmode="numeric" autocomplete="off" value="0"><span class="u">€</span></div></div>
       <div class="field"><label><span class="step-n">4</span>Rentabilidad que supones al año</label><div class="opts" id="o-rent"></div><div class="money" id="f-otro" hidden style="margin-top:10px;max-width:200px"><input id="i-otro" inputmode="decimal" autocomplete="off" value="4"><span class="u">%</span></div><p class="hint" id="o-renth">—</p></div>
     </div>
@@ -474,19 +474,19 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
     if(S.modo==="meta"){
       if(meta<=0){$("r-mes").textContent="—";$("r-mesf").textContent="Pon la cifra que quieres tener.";}
       else if(falta<=0){$("r-mes").textContent="0 €";$("r-mesf").innerHTML="Con lo que ya tienes y un <b>"+grp(a*100)+" %</b> al año, llegarías a tu meta sin aportar más.";}
-      else{$("r-mes").textContent=eur(pmt)+"/mes";$("r-mesf").innerHTML="Durante <b>"+y+" años</b> ("+n+" aportaciones), "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");}
+      else{$("r-mes").textContent=eur(pmt)+"/mes";$("r-mesf").innerHTML="Durante <b>"+y+(y===1?" año":" años")+"</b>" ("+n+" aportaciones), "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");}
       $("r-parado").textContent=eur(parado)+"/mes";
       $("r-paradof").innerHTML=parado>pmt+0.5?"Sin rentabilidad tendrías que apartar <b>"+eur(parado-pmt)+" más al mes</b>. Y con la inflación, ese dinero parado pierde poder de compra cada año.":"Con estos datos, la diferencia es pequeña.";
       $("mid-t").textContent=pmt>0.5?"Apartar "+eur(pmt)+" al mes. Te ayudo a montarlo.":"Revisamos tu plan?";
     }else{
-      $("r-mes").textContent=eur(meta);$("r-mesf").innerHTML="Apartando <b>"+eur(pmt)+" al mes</b> durante <b>"+y+" años</b>, "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");
+      $("r-mes").textContent=eur(meta);$("r-mesf").innerHTML="Apartando <b>"+eur(pmt)+" al mes</b> durante <b>"+y+(y===1?" año":" años")+"</b>", "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");
       $("r-parado").textContent=eur(parado);
       $("r-paradof").innerHTML=meta>parado+1?"Invirtiéndolo, el interés te pone <b>"+eur(meta-parado)+" más</b>. Y con la inflación, el dinero parado pierde poder de compra cada año.":"Con estos datos, la diferencia es pequeña.";
       $("mid-t").textContent="Llegar a "+eur(meta)+". Te ayudo a montarlo.";
     }
     $("r-tu").textContent=eur(Math.min(tu,meta));$("r-int").textContent=eur(intr);$("r-meta").textContent=eur(meta);
     var pi=meta>0?intr/meta*100:0;$("r-bar").style.width=Math.max(0,Math.min(100,100-pi))+"%";$("r-pctint").textContent=grp(pi)+" % del total";
-    $("d-meta").textContent=eur(meta);$("d-anos").textContent=y+" años";$("d-mes").textContent=eur(pmt)+"/mes";$("d-int").textContent=eur(intr);
+    $("d-meta").textContent=eur(meta);$("d-anos").textContent=y+(y===1?" año":" años");$("d-mes").textContent=eur(pmt)+"/mes";$("d-int").textContent=eur(intr);
     links();
   }
   function links(){
