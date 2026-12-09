@@ -285,6 +285,19 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
 }
 </style>
 <style>
+.modo-q{margin-bottom:14px}
+.modo-q h3{font-size:clamp(24px,6.6vw,30px);line-height:1.1;margin-top:6px}
+.modo-q p{font-size:14.5px;margin-top:6px}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:26px}
+.modo{appearance:none;text-align:left;font:inherit;color:var(--body);cursor:pointer;padding:16px 14px 15px;border-radius:8px;border:1.5px solid var(--line);background:rgba(27,45,102,.55);display:flex;flex-direction:column;gap:6px;min-width:0;transition:border-color .15s,background .15s,transform .15s}
+.modo .ic{font-size:26px;line-height:1}
+.modo .t{font-family:var(--serif);font-weight:700;color:var(--bone);font-size:clamp(17px,4.6vw,21px);line-height:1.15}
+.modo .d{font-size:13px;line-height:1.4;color:var(--dim)}
+.modo .ex{font-family:var(--mono);font-size:11.5px;color:var(--kicker);margin-top:2px}
+.modo[aria-pressed="true"]{border-color:var(--gold);background:linear-gradient(180deg,rgba(217,193,129,.18),rgba(217,193,129,.06));box-shadow:0 0 0 3px rgba(217,193,129,.14)}
+.modo[aria-pressed="true"] .d{color:var(--body)}
+.modo[aria-pressed="true"] .t::after{content:" ✓";color:var(--gold)}
+@media (max-width:380px){.modos{grid-template-columns:1fr}}
 .step-n{display:inline-block;font-family:var(--mono);font-size:11px;color:var(--gold);margin-right:6px}
 .opts{display:flex;flex-wrap:wrap;gap:6px}
 .opts .chip{font-family:var(--sans);font-weight:600;font-size:14px}
@@ -330,7 +343,8 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
   <div class="calc"><div class="calc-in">
     <div class="calc-h"><div class="ttl" id="c-ttl">Calcula tu meta</div><div class="tag">interés compuesto</div></div>
     <div class="calc-b">
-      <div class="field"><label>¿Qué quieres calcular?</label><div class="opts" id="o-modo"></div></div>
+      <div class="modo-q"><span class="kick">Empieza aquí</span><h3>¿Qué quieres saber?</h3><p>Elige una de las dos. Según lo que elijas, cambian los datos que te pido y lo que te calculo.</p></div>
+      <div class="modos" id="o-modo"></div>
       <div class="field" id="f-meta"><label for="i-meta"><span class="step-n">1</span>Lo que quieres tener</label><div class="money"><input id="i-meta" inputmode="numeric" autocomplete="off" value="100.000"><span class="u">€</span></div></div>
       <div class="field" id="f-apor" hidden><label for="i-apor"><span class="step-n">1</span>Lo que puedes apartar al mes</label><div class="money"><input id="i-apor" inputmode="numeric" autocomplete="off" value="200"><span class="u">€</span></div></div>
       <div class="field"><div class="rangehead"><label for="i-anos" style="margin:0"><span class="step-n">2</span>En cuántos años</label><span class="val" id="o-anos">—</span></div><input type="range" id="i-anos" min="3" max="40" step="1" value="20"></div>
@@ -434,8 +448,8 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
   function eur(n,d){return grp(n,d)+" €"}
   function parse(v){v=String(v).replace(/\./g,"").replace(",",".").replace(/[^\d.]/g,"");var n=parseFloat(v);return isNaN(n)?0:n}
   var S={rent:0.05,touched:false,modo:"meta"};
-  var MD=[["meta","Llegar a una cifra"],["mes","Ver cuánto tendré"]];
-  MD.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){S.modo=o[0];S.touched=true;paintM();calc();fab()};$("o-modo").appendChild(b)});
+  var MD=[["meta","Quiero llegar a una cifra","Me dices cuánto quieres tener y en cuántos años, y te digo cuánto apartar al mes.","100.000 € en 20 años → ? €/mes","🎯"],["mes","Quiero ver cuánto tendré","Me dices cuánto puedes apartar al mes, y te digo cuánto tendrás al final.","200 €/mes en 20 años → ? €","📈"]];
+  MD.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="modo";b.innerHTML="<span class=ic>"+o[4]+"</span><span class=t>"+o[1]+"</span><span class=d>"+o[2]+"</span><span class=ex>"+o[3]+"</span>";b.dataset.v=o[0];b.onclick=function(){S.modo=o[0];S.touched=true;paintM();calc();fab()};$("o-modo").appendChild(b)});
   function paintM(){[].forEach.call($("o-modo").children,function(c){c.setAttribute("aria-pressed",c.dataset.v===S.modo?"true":"false")});var m=S.modo==="meta";$("f-meta").hidden=!m;$("f-apor").hidden=m;$("c-ttl").textContent=m?"Calcula tu meta":"Calcula tu ahorro";$("l-big").textContent=m?"Lo que tienes que apartar al mes":"Lo que tendrías al final";$("l-meta").textContent=m?"Tu meta":"Tendrías";$("l-parado").textContent=m?"Si lo guardas sin invertir (dinero parado)":"Si lo guardas sin invertir, tendrías";$("dl-meta").textContent=m?"Tu meta":"Tendrías";$("dl-mes").textContent=m?"Al mes":"Apartas al mes"}
   var RT=[[0.02,"Prudente · 2 %","Supuesto conservador, propio de productos con mucha renta fija."],[0.05,"Moderado · 5 %","Supuesto intermedio para una cartera mixta a largo plazo."],[0.07,"Bolsa · 7 %","Supuesto para bolsa a muy largo plazo. Tiene años en negativo."]];
   RT.forEach(function(o){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=o[1];b.dataset.v=o[0];b.onclick=function(){S.rent=o[0];S.touched=true;paint();calc();fab()};$("o-rent").appendChild(b)});
