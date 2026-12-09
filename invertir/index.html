@@ -474,12 +474,12 @@ footer .sig b{color:var(--bone);font-family:var(--serif);font-size:15px;letter-s
     if(S.modo==="meta"){
       if(meta<=0){$("r-mes").textContent="—";$("r-mesf").textContent="Pon la cifra que quieres tener.";}
       else if(falta<=0){$("r-mes").textContent="0 €";$("r-mesf").innerHTML="Con lo que ya tienes y un <b>"+grp(a*100)+" %</b> al año, llegarías a tu meta sin aportar más.";}
-      else{$("r-mes").textContent=eur(pmt)+"/mes";$("r-mesf").innerHTML="Durante <b>"+y+(y===1?" año":" años")+"</b>" ("+n+" aportaciones), "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");}
+      else{$("r-mes").textContent=eur(pmt)+"/mes";$("r-mesf").innerHTML="Durante <b>"+y+(y===1?" año":" años")+"</b> ("+n+" aportaciones), "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");}
       $("r-parado").textContent=eur(parado)+"/mes";
       $("r-paradof").innerHTML=parado>pmt+0.5?"Sin rentabilidad tendrías que apartar <b>"+eur(parado-pmt)+" más al mes</b>. Y con la inflación, ese dinero parado pierde poder de compra cada año.":"Con estos datos, la diferencia es pequeña.";
       $("mid-t").textContent=pmt>0.5?"Apartar "+eur(pmt)+" al mes. Te ayudo a montarlo.":"Revisamos tu plan?";
     }else{
-      $("r-mes").textContent=eur(meta);$("r-mesf").innerHTML="Apartando <b>"+eur(pmt)+" al mes</b> durante <b>"+y+(y===1?" año":" años")+"</b>", "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");
+      $("r-mes").textContent=eur(meta);$("r-mesf").innerHTML="Apartando <b>"+eur(pmt)+" al mes</b> durante <b>"+y+(y===1?" año":" años")+"</b>, "+pa+(ini>0?" Contando los <b>"+eur(ini)+"</b> que ya tienes.":"");
       $("r-parado").textContent=eur(parado);
       $("r-paradof").innerHTML=meta>parado+1?"Invirtiéndolo, el interés te pone <b>"+eur(meta-parado)+" más</b>. Y con la inflación, el dinero parado pierde poder de compra cada año.":"Con estos datos, la diferencia es pequeña.";
       $("mid-t").textContent="Llegar a "+eur(meta)+". Te ayudo a montarlo.";
